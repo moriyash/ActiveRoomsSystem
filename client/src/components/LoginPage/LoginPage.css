@@ -209,7 +209,6 @@
     font-size: 0.9rem;
 }
 
-/* Floating elements animation */
 .floating-elements {
     position: absolute;
     top: 0;
@@ -261,7 +260,6 @@
     }
 }
 
-/* Responsive design */
 @media (max-width: 768px) {
     .login-container {
         margin: 1rem;
@@ -296,7 +294,6 @@
     }
 }
 
-/* High contrast mode */
 @media (prefers-contrast: high) {
     .login-container {
         background: white;
@@ -313,7 +310,6 @@
     }
 }
 
-/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
     .login-container,
     .floating-element,
@@ -350,7 +346,6 @@
     transform: translateY(0);
 }
 
-/* Responsive for back button */
 @media (max-width: 480px) {
     .back-to-home-btn {
         font-size: 0.8rem;

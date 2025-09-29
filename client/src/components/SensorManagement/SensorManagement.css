@@ -359,7 +359,6 @@
     100% { transform: rotate(360deg); }
 }
 
-/* Responsive design */
 @media (max-width: 1200px) {
     .sensor-main-content {
         padding-left: 1rem;

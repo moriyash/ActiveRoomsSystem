@@ -1,17 +1,15 @@
-// ImageWithFallback.js
 import React, { useState } from "react";
 
 const ImageWithFallback = ({ src, alt, className, onErrorFallback }) => {
   const [attempt, setAttempt] = useState(0);
 
-  // Normalize the URL (strip any existing port)
   const normalizeUrl = (url, port) => {
     try {
       const u = new URL(url, window.location.origin);
       u.port = port;
       return u.toString();
     } catch {
-      return url; // fallback if invalid
+      return url; 
     }
   };
 
@@ -27,7 +25,7 @@ const ImageWithFallback = ({ src, alt, className, onErrorFallback }) => {
       className={className}
       onError={() => {
         if (attempt < urlsToTry.length - 1) {
-          setAttempt(attempt + 1); // try next port
+          setAttempt(attempt + 1); 
         } else {
           if (onErrorFallback) onErrorFallback();
         }

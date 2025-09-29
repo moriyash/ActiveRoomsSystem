@@ -4,6 +4,8 @@ import ApiService from '../../services/ApiService';
 import './CampusMapView.css';
 import EditArea from '../EditArea/EditArea';
 import DeleteArea from '../DeleteArea/DeleteArea';
+import EditSensor from '../EditSensor/EditSensor';
+import DeleteSensor from '../DeleteSensor/DeleteSensor';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 
 const CampusMapView = () => {
@@ -18,6 +20,13 @@ const CampusMapView = () => {
   const [areaToDelete, setAreaToDelete] = useState(null);
   const [parentId, setParentId] = useState(null);
   const [areaId, setAreaId] = useState(null);
+
+  // Sensor management states
+  const [showEditSensor, setShowEditSensor] = useState(false);
+  const [isDeleteSensorOpen, setIsDeleteSensorOpen] = useState(false);
+  const [sensorToDelete, setSensorToDelete] = useState(null);
+  const [sensorToEdit, setSensorToEdit] = useState(null);
+
   const navigate = useNavigate();
 
   const menuItems = [
@@ -104,10 +113,9 @@ const CampusMapView = () => {
 
 const handleConfirmDelete = async (area) => {
   try {
-    await ApiService.deleteArea(area.id);  // API must accept floor id or building id
+    await ApiService.deleteArea(area.id);  
 
     if (area.parentId) {
-      // Floor delete
       setBuildings(prev =>
         prev.map(b =>
           b.id === area.parentId
@@ -119,7 +127,6 @@ const handleConfirmDelete = async (area) => {
         setSelectedFloor(null);
       }
     } else {
-      // Building delete
       setBuildings(prev => prev.filter(b => b.id !== area.id));
     }
   } catch (err) {
@@ -134,6 +141,134 @@ const handleConfirmDelete = async (area) => {
     setAreaToDelete(building);
     setIsDeleteOpen(true);
   };
+
+  const handleDeleteFloorClick = (floorId, buildingId) => {
+  setAreaToDelete({ id: floorId, parentId: buildingId });
+  setIsDeleteOpen(true);
+};
+
+   const handleAddBuildingClick = () => {
+  setAreaId(null);       
+  setParentId(null);    
+  setShowEditArea(true);
+};
+
+const handleAddFloorClick = (ParentId) => {
+  setAreaId(null);       
+  setParentId(ParentId); 
+  setShowEditArea(true);
+};
+
+const handleEditBuildingClick = (AreaId) => {
+  setAreaId(AreaId);
+  setParentId(null);     
+  setShowEditArea(true);
+};
+
+const handleEditFloorClick = (AreaId, ParentId) => {
+  setAreaId(AreaId);
+  setParentId(ParentId); 
+  setShowEditArea(true);
+};
+
+const handleAddSensorClick = () => {
+  if (!selectedFloor) {
+    alert('Please select a floor first');
+    return;
+  }
+  setSensorToEdit(null);
+  setShowEditSensor(true);
+};
+
+const handleEditSensorClick = (sensor) => {
+  setSensorToEdit(sensor);
+  setShowEditSensor(true);
+};
+
+const handleDeleteSensorClick = (sensor) => {
+  setSensorToDelete(sensor);
+  setIsDeleteSensorOpen(true);
+};
+
+const handleConfirmSensorDelete = async (sensor) => {
+  try {
+    await ApiService.deleteSensor(sensor.id);
+    
+    setBuildings(prev =>
+      prev.map(building =>
+        building.id === selectedBuilding.id
+          ? {
+              ...building,
+              floors: building.floors.map(floor =>
+                floor.id === selectedFloor.id
+                  ? {
+                      ...floor,
+                      sensors: floor.sensors.filter(s => s.id !== sensor.id)
+                    }
+                  : floor
+              )
+            }
+          : building
+      )
+    );
+    
+    if (selectedFloor) {
+      setSelectedFloor(prev => ({
+        ...prev,
+        sensors: prev.sensors.filter(s => s.id !== sensor.id)
+      }));
+    }
+    
+    alert('Sensor deleted successfully');
+  } catch (error) {
+    console.error('Error deleting sensor:', error);
+    alert('Failed to delete sensor');
+  } finally {
+    setIsDeleteSensorOpen(false);
+    setSensorToDelete(null);
+  }
+};
+
+const handleSensorSave = () => {
+  loadCampusData();
+  setShowEditSensor(false);
+  setSensorToEdit(null);
+};
+
+  if (showEditSensor) {
+    return (
+      <div className="popup-overlay">
+        <div className="popup-content">
+          <EditSensor
+            sensorId={sensorToEdit?.id || null}
+            floorId={selectedFloor?.id}
+            floorImage={selectedFloor?.floorImageUrl}
+            initialPosition={sensorToEdit ? { x: sensorToEdit.x, y: sensorToEdit.y } : null}
+            onSave={handleSensorSave}
+            onCancel={() => {
+              setShowEditSensor(false);
+              setSensorToEdit(null);
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  if (isDeleteSensorOpen && sensorToDelete) {
+    return (
+      <div>
+        <DeleteSensor
+          sensor={sensorToDelete}
+          onConfirm={handleConfirmSensorDelete}
+          onCancel={() => {
+            setIsDeleteSensorOpen(false);
+            setSensorToDelete(null);
+          }}
+        />
+      </div>
+    );
+  }
   
   if(isDeleteOpen ){
     return (
@@ -152,11 +287,6 @@ const handleConfirmDelete = async (area) => {
     </div>
   );
   }
-
-  const handleDeleteFloorClick = (floorId, buildingId) => {
-  setAreaToDelete({ id: floorId, parentId: buildingId });
-  setIsDeleteOpen(true);
-};
   
   if (loading) {
     return (
@@ -169,11 +299,6 @@ const handleConfirmDelete = async (area) => {
     );
   }
 
-   const handleAddBuildingClick = () => {
-  setAreaId(null);       // reset areaId for new building
-  setParentId(null);     // reset parentId because building has no parent
-  setShowEditArea(true);
-};
   if (showEditArea) {
   return (
     <div className="popup-overlay">
@@ -195,25 +320,7 @@ const handleConfirmDelete = async (area) => {
   );
 }
 
-const handleAddFloorClick = (ParentId) => {
-  setAreaId(null);       // reset areaId for new floor
-  setParentId(ParentId); // link to the parent building
-  setShowEditArea(true);
-};
-
-const handleEditBuildingClick = (AreaId) => {
-  setAreaId(AreaId);
-  setParentId(null);     // editing a building → no parent
-  setShowEditArea(true);
-};
-
-const handleEditFloorClick = (AreaId, ParentId) => {
-  setAreaId(AreaId);
-  setParentId(ParentId); // FIX: use ParentId from argument, not state
-  setShowEditArea(true);
-};
-
-   if (error) {
+ if (error) {
     return (
       <div className="campus-map-view">
         <div className="error-container">
@@ -345,7 +452,7 @@ const handleEditFloorClick = (AreaId, ParentId) => {
   src={building.imageUrl}
   alt={building.name}
   className="building-image"
-  onErrorFallback={() => console.error("❌ Failed to load building image:", building.imageUrl)}
+  onErrorFallback={() => console.error("Failed to load building image:", building.imageUrl)}
 />
                     <div className="image-placeholder" style={{display: 'none'}}>
                       <span> building picture</span>
@@ -415,35 +522,63 @@ const handleEditFloorClick = (AreaId, ParentId) => {
   src={selectedFloor.floorImageUrl}
   alt={`${selectedFloor.name} של ${selectedBuilding.name}`}
   className="floor-image"
-  onErrorFallback={() => console.error("❌ Failed to load floor image:", selectedFloor.floorImageUrl)}
+  onErrorFallback={() => console.error(" Failed to load floor image:", selectedFloor.floorImageUrl)}
 />
                     <div className="floor-image-placeholder" style={{display: 'none'}}>
                       <span> floor picture</span>
                     </div>
                     
-                    {/* Sensors Overlay */}
+                    {/* Sensors Overlay  */}
                     <div className="sensors-overlay">
                       {selectedFloor.sensors && selectedFloor.sensors.map((sensor) => (
-                        <button
+                        <div
                           key={sensor.id}
-                          className={`sensor-button ${sensor.occupied ? 'occupied' : 'empty'}`}
+                          className="sensor-container"
                           style={{ left: `${sensor.x}%`, top: `${sensor.y}%` }}
-                          onClick={() => handleSensorClick(sensor)}
                         >
-                          <div className="sensor-count">{sensor.count}</div>
-                          <div className="sensor-tooltip">
-                            <div className="tooltip-content">
-                              <strong>{sensor.name}</strong>
-                              <div>status: {sensor.occupied ? 'active' : 'inactive '}</div>
-                              <div>people: {sensor.count}/{sensor.maxCapacity}</div>
+                          <button
+                            className={`sensor-button ${sensor.occupied ? 'occupied' : 'empty'}`}
+                            onClick={() => handleSensorClick(sensor)}
+                          >
+                            <div className="sensor-count">{sensor.count}</div>
+                            <div className="sensor-tooltip">
+                              <div className="tooltip-content">
+                                <strong>{sensor.name}</strong>
+                                <div>status: {sensor.occupied ? 'active' : 'inactive'}</div>
+                                <div>people: {sensor.count}/{sensor.maxCapacity}</div>
+                              </div>
                             </div>
+                          </button>
+                          
+                          {/* Sensor management buttons */}
+                          <div className="sensor-management">
+                            <button 
+                              className="sensor-edit-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleEditSensorClick(sensor);
+                              }}
+                              title="Edit sensor"
+                            >
+                              Edit
+                            </button>
+                            <button 
+                              className="sensor-delete-btn"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleDeleteSensorClick(sensor);
+                              }}
+                              title="Delete sensor"
+                            >
+                              Delete
+                            </button>
                           </div>
-                        </button>
+                        </div>
                       ))}
                     </div>
                   </div>
 
-                  {/* Floor Statistics */}
+                  {/* Floor Statistics - Updated with sensor actions */}
                   <div className="floor-stats">
                     <div className="stat-card">
                       <span className="stat-number">{selectedFloor.sensors ? selectedFloor.sensors.length : 0}</span>
@@ -455,12 +590,21 @@ const handleEditFloorClick = (AreaId, ParentId) => {
                     </div>
                     <div className="stat-card">
                       <span className="stat-number">{selectedFloor.sensors ? selectedFloor.sensors.reduce((total, s) => total + (s.count || 0), 0) : 0}</span>
-                      <span className="stat-label">total </span>
+                      <span className="stat-label">total</span>
                     </div>
+                    
+                    {/* Floor actions */}
                     <div className="floor-actions">
-                    <button className="add-delete-btn" onClick={(e) => {handleDeleteFloorClick(selectedFloor.id, selectedBuilding.id);}}>Delete</button>
-    <button className="add-edit-btn" onClick={(e) => {handleEditFloorClick(selectedFloor.id, selectedBuilding.id);}}>Edit</button>
-                  </div> 
+                      <button className="add-delete-btn" onClick={(e) => {handleDeleteFloorClick(selectedFloor.id, selectedBuilding.id);}}>Delete</button>
+                      <button className="add-edit-btn" onClick={(e) => {handleEditFloorClick(selectedFloor.id, selectedBuilding.id);}}>Edit</button>
+                    </div>
+
+                    {/* Sensor actions */}
+                    <div className="sensor-actions">
+                      <button className="add-sensor-btn" onClick={handleAddSensorClick}>
+                        Add Sensor
+                      </button>
+                    </div>
                   </div>
                 </div>
               ) : (

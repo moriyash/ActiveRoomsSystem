@@ -32,14 +32,11 @@ const ProtectedRoute = ({ children, requiredRole = null, requiredPermission = nu
         );
     }
 
-    // Check if user is authenticated
     if (!isAuthenticated) {
         return <Navigate to="/login" replace />;
     }
 
-    // Check specific role requirement
     if (requiredRole && user?.user_type !== requiredRole) {
-        // Redirect based on user's actual role
         switch (user?.user_type) {
             case 'admin':
                 return <Navigate to="/admin-dashboard" replace />;
@@ -51,9 +48,7 @@ const ProtectedRoute = ({ children, requiredRole = null, requiredPermission = nu
         }
     }
 
-    // Check permission requirement
     if (requiredPermission && !hasPermission(requiredPermission)) {
-        // Redirect to appropriate page based on user's permissions
         if (hasPermission('admin')) {
             return <Navigate to="/admin-dashboard" replace />;
         } else if (hasPermission('maintenance')) {

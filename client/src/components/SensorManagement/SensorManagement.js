@@ -16,7 +16,6 @@ const SensorManagement = () => {
     const { user, logout, hasPermission } = useAuth();
     const navigate = useNavigate();
 
-    // Check permissions
     useEffect(() => {
         if (!hasPermission('maintenance')) {
             navigate('/campus');
@@ -24,12 +23,10 @@ const SensorManagement = () => {
         }
     }, [hasPermission, navigate]);
 
-    // Load data on component mount
     useEffect(() => {
         loadData();
     }, []);
 
-    // Filter sensors when search term or status filter changes
     useEffect(() => {
         filterSensors();
     }, [sensors, searchTerm, statusFilter]);
@@ -41,7 +38,6 @@ const SensorManagement = () => {
 
             console.log('Loading sensor management data...');
 
-            // First check if we can reach the server
             try {
                 const healthCheck = await fetch('http://localhost:3001/api/areas');
                 console.log('Health check response:', healthCheck.status);
@@ -69,7 +65,6 @@ const SensorManagement = () => {
                 setSensors(sensorsData.sensors || []);
             } else {
                 console.warn('Sensors request failed:', sensorsData.error);
-                // עדיין נציג את הדף אבל עם רשימה ריקה
                 setSensors([]);
             }
 
@@ -77,7 +72,6 @@ const SensorManagement = () => {
                 setStatistics(statsData.statistics || {});
             } else {
                 console.warn('Statistics request failed:', statsData.error);
-                // ברירת מחדל לסטטיסטיקות
                 setStatistics({
                     total_sensors: 0,
                     active_sensors: 0,
@@ -86,7 +80,6 @@ const SensorManagement = () => {
                 });
             }
 
-            // אם אין שגיאות קריטיות, נמשיך
             if (!sensorsData.success && !statsData.success) {
                 setError('שגיאה בטעינת הנתונים מהשרת');
             }
@@ -102,7 +95,6 @@ const SensorManagement = () => {
     const filterSensors = () => {
         let filtered = sensors;
 
-        // Filter by search term
         if (searchTerm.trim()) {
             filtered = filtered.filter(sensor =>
                 sensor.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -111,7 +103,6 @@ const SensorManagement = () => {
             );
         }
 
-        // Filter by status
         if (statusFilter !== 'all') {
             filtered = filtered.filter(sensor => sensor.status === statusFilter);
         }
@@ -124,7 +115,6 @@ const SensorManagement = () => {
             const response = await ApiService.updateSensorStatus(sensorId, newStatus);
 
             if (response.success) {
-                // Update local state
                 setSensors(prev =>
                     prev.map(sensor =>
                         sensor.id === sensorId
@@ -133,7 +123,6 @@ const SensorManagement = () => {
                     )
                 );
 
-                // Reload statistics
                 const statsData = await ApiService.getSensorStatistics();
                 if (statsData.success) {
                     setStatistics(statsData.statistics);
@@ -148,7 +137,6 @@ const SensorManagement = () => {
     };
 
     const handleCoordinatesUpdate = (sensor) => {
-        // This would open a modal or navigate to coordinates editing page
         const x = prompt('הזן קואורדינטת X:', sensor.coordinates?.x || '50');
         const y = prompt('הזן קואורדינטת Y:', sensor.coordinates?.y || '50');
 
@@ -162,7 +150,6 @@ const SensorManagement = () => {
             const response = await ApiService.updateSensorCoordinates(sensorId, coordinates);
 
             if (response.success) {
-                // Update local state
                 setSensors(prev =>
                     prev.map(sensor =>
                         sensor.id === sensorId

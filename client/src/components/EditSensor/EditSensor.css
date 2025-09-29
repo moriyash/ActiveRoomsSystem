@@ -1,0 +1,415 @@
+.edit-sensor-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.edit-sensor {
+  max-width: 900px;
+  width: 90%;
+  max-height: 90vh;
+  margin: 0 auto;
+  padding: 24px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
+.edit-sensor__title {
+  margin: 0 0 24px 0;
+  font-size: 28px;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+  border-bottom: 2px solid #f0f0f0;
+  padding-bottom: 16px;
+}
+
+.edit-sensor__container {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.edit-sensor__form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: #f8f9fa;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.edit-sensor__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-sensor__field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.edit-sensor__label {
+  font-weight: 500;
+  color: #374151;
+  font-size: 14px;
+}
+
+.edit-sensor__input {
+  padding: 12px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 16px;
+  transition: all 0.2s ease;
+  background: #ffffff;
+  font-family: inherit;
+}
+
+.edit-sensor__input:focus {
+  outline: none;
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.edit-sensor__input--error {
+  border-color: #ef4444;
+}
+
+.edit-sensor__input--error:focus {
+  border-color: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.edit-sensor__error {
+  color: #ef4444;
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.edit-sensor__map-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px;
+  background: #ffffff;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.edit-sensor__map-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: #1f2937;
+  text-align: center;
+}
+
+.edit-sensor__map-container {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #d1d5db;
+  background: #f3f4f6;
+}
+
+.edit-sensor__map {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: default;
+  background: #f8f9fa;
+}
+
+.edit-sensor__map.placement-mode {
+  cursor: crosshair;
+}
+
+.edit-sensor__map-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.edit-sensor__map-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: linear-gradient(45deg, #f5f5f5, #e8f5e8);
+  color: #6b7280;
+  font-size: 18px;
+}
+
+.sensor-position-indicator {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  transition: all 0.3s ease;
+  pointer-events: none;
+}
+
+.sensor-position-indicator.placement {
+}
+
+.sensor-position-indicator.placed {
+  cursor: pointer;
+}
+
+.sensor-icon {
+  width: 48px;
+  height: 48px;
+  background: rgba(59, 130, 246, 0.9);
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: white;
+  box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+.sensor-position-indicator.placement .sensor-icon {
+  background: rgba(239, 68, 68, 0.9);
+  box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+}
+
+.sensor-info {
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0, 0, 0, 0.8);
+  color: white;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sensor-position-indicator:hover .sensor-info {
+  opacity: 1;
+}
+
+.placement-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(59, 130, 246, 0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.placement-overlay p {
+  background: rgba(59, 130, 246, 0.9);
+  color: white;
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  margin: 0;
+}
+
+.edit-sensor__map-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.position-info {
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.edit-sensor__buttons {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.edit-sensor__button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  font-family: inherit;
+}
+
+.edit-sensor__button--cancel {
+  background: #f9fafb;
+  color: #374151;
+  border: 1px solid #d1d5db;
+}
+
+.edit-sensor__button--cancel:hover {
+  background: #f3f4f6;
+  border-color: #9ca3af;
+}
+
+.edit-sensor__button--save {
+  background: #3b82f6;
+  color: white;
+  border: 1px solid #3b82f6;
+}
+
+.edit-sensor__button--save:hover:not(:disabled) {
+  background: #2563eb;
+  border-color: #2563eb;
+}
+
+.edit-sensor__button--save:disabled {
+  background: #9ca3af;
+  border-color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.edit-sensor__button--confirm {
+  background: #10b981;
+  color: white;
+  border: 1px solid #10b981;
+}
+
+.edit-sensor__button--confirm:hover:not(:disabled) {
+  background: #059669;
+  border-color: #059669;
+}
+
+.edit-sensor__button--confirm:disabled {
+  background: #9ca3af;
+  border-color: #9ca3af;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.edit-sensor__button--reposition {
+  background: #f59e0b;
+  color: white;
+  border: 1px solid #f59e0b;
+}
+
+.edit-sensor__button--reposition:hover {
+  background: #d97706;
+  border-color: #d97706;
+}
+
+.edit-sensor__button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+
+@keyframes pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.1);
+    opacity: 0.8;
+  }
+}
+
+@media (max-width: 768px) {
+  .edit-sensor {
+    width: 95%;
+    padding: 16px;
+  }
+  
+  .edit-sensor__title {
+    font-size: 24px;
+  }
+  
+  .edit-sensor__field-row {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  
+  .edit-sensor__map-container {
+    height: 300px;
+  }
+  
+  .edit-sensor__buttons {
+    flex-direction: column-reverse;
+  }
+  
+  .edit-sensor__button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .edit-sensor {
+    width: 98%;
+    padding: 12px;
+  }
+  
+  .edit-sensor__container {
+    gap: 16px;
+  }
+  
+  .edit-sensor__map-container {
+    height: 250px;
+  }
+  
+  .sensor-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 20px;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .edit-sensor {
+    border: 2px solid #000000;
+  }
+  
+  .edit-sensor__input {
+    border: 2px solid #000000;
+  }
+  
+  .sensor-icon {
+    border: 3px solid #000000;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .edit-sensor__input,
+  .edit-sensor__button,
+  .sensor-position-indicator {
+    animation: none;
+    transition: none;
+  }
+}

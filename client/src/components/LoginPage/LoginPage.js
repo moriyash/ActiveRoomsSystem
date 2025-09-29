@@ -12,7 +12,6 @@ const LoginPage = () => {
     const { login, isAuthenticated, user } = useAuth();
     const navigate = useNavigate();
 
-    // Redirect if already logged in
     useEffect(() => {
         if (isAuthenticated && user) {
             redirectBasedOnRole();
@@ -35,7 +34,7 @@ const LoginPage = () => {
                     navigate('/campus', { replace: true });
                     break;
             }
-        }, 100); // Small delay to ensure state is updated
+        }, 100); 
     };
 
     const handleSubmit = async (e) => {
@@ -43,7 +42,6 @@ const LoginPage = () => {
         setError('');
         setLoading(true);
 
-        // Basic validation
         if (!username.trim() || !password.trim()) {
             setError('אנא הזן שם משתמש וסיסמה');
             setLoading(false);
@@ -54,8 +52,7 @@ const LoginPage = () => {
             const result = await login(username.trim(), password);
 
             if (result.success) {
-                // Login successful - redirect will happen via useEffect
-                // Small delay to ensure state update
+               
                 setTimeout(() => {
                     redirectBasedOnRole();
                 }, 200);
@@ -72,7 +69,7 @@ const LoginPage = () => {
 
     const handleInputChange = (setter) => (e) => {
         setter(e.target.value);
-        if (error) setError(''); // Clear error when user starts typing
+        if (error) setError(''); 
     };
 
     return (

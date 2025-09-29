@@ -218,12 +218,12 @@
 
 .building-info {
   display: flex;
-  align-items: center; /* vertically center items */
-  justify-content: space-between; /* push text left and button right (optional) */
-  gap: 12px; /* spacing between text and button */
-   padding: 8px 12px;       /* add breathing room inside */
-  box-sizing: border-box;  /* include padding in width */
-  width: 100%;             /* take full available width */
+  align-items: center; 
+  justify-content: space-between; 
+  gap: 12px; 
+   padding: 8px 12px;      
+  box-sizing: border-box; 
+  width: 100%;            
 }
 
 
@@ -699,19 +699,19 @@
 }
 
 .building-text {
-  flex: 1; /* take remaining space */
+  flex: 1; 
 }
 
 .building-actions {
   display: flex;
-  flex-direction: column; /* stack buttons vertically */
-  gap: 6px;               /* space between buttons */
+  flex-direction: column; 
+  gap: 6px;              
 }
 
 .floor-actions {
   display: flex;
-  flex-direction: column; /* stack buttons vertically */
-  gap: 23px;               /* space between buttons */
+  flex-direction: column; 
+  gap: 23px;              
 }
 
 .section-text {
@@ -719,6 +719,209 @@
 }
 
 .section-action {
-  position: absolute;   /* take button out of center flow */
-  right: 12px;          /* stick to right edge */
+  position: absolute;   
+  right: 12px;          
+}
+
+.sensor-container {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: -100px;
+}
+
+.sensor-management {
+  position: absolute;
+  bottom: -20px;
+  left: 0%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 4px;
+  opacity: 1;
+  visibility: visible;
+  transition: all 0.3s ease 0.5s;
+  pointer-events: all;
+  z-index: 15;
+}
+
+.sensor-container:hover .sensor-management {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: all;
+    transition: all 0.3s ease 0s; 
+
+}
+
+.sensor-edit-btn,
+.sensor-delete-btn {
+   width: 50px;
+  height: 30px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(5px);
+}
+
+.sensor-edit-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.sensor-edit-btn:hover {
+  background: #2563eb;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.sensor-delete-btn {
+  background: #ef4444;
+  color: white;
+}
+
+.sensor-delete-btn:hover {
+  background: #dc2626;
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4);
+}
+
+.add-sensor-btn {
+padding: 10px 15px;
+  font-size: 14px;
+  font-weight: bold;
+  color: white;
+  background-color: #10b981;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+}
+
+.add-sensor-btn:hover {
+  background-color: #059669;
+  transform: scale(1.05);
+  box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+}
+
+.add-sensor-btn:active {
+  transform: scale(0.98);
+}
+
+.sensor-actions {
+  display: flex;
+  justify-content: center;
+  grid-column: 1 / -1;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.sensor-container .sensor-button {
+  position: relative;
+  z-index: 5;
+}
+
+.sensor-container:hover .sensor-button {
+  z-index: 10;
+}
+
+.sensor-edit-btn:focus,
+.sensor-delete-btn:focus,
+.add-sensor-btn:focus {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 768px) {
+  .sensor-management {
+    top: -45px;
+    gap: 6px;
+  }
+  
+  .sensor-edit-btn,
+  .sensor-delete-btn {
+    width: 28px;
+    height: 28px;
+    font-size: 14px;
+  }
+  
+  .add-sensor-btn {
+    padding: 14px 24px;
+    font-size: 16px;
+  }
+  
+  .sensor-actions {
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sensor-management {
+    top: -40px;
+    flex-direction: column;
+    gap: 4px;
+  }
+  
+  .sensor-edit-btn,
+  .sensor-delete-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 16px;
+  }
+  
+  .add-sensor-btn {
+    width: 100%;
+    padding: 16px 24px;
+  }
+  
+  .floor-stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  
+  .sensor-actions {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-contrast: high) {
+  .sensor-edit-btn,
+  .sensor-delete-btn {
+    border: 2px solid white;
+  }
+  
+  .add-sensor-btn {
+    border: 2px solid #10b981;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sensor-management,
+  .sensor-edit-btn,
+  .sensor-delete-btn,
+  .add-sensor-btn {
+    transition: none;
+  }
+  
+  .sensor-edit-btn:hover,
+  .sensor-delete-btn:hover {
+    transform: none;
+  }
+  
+  .sensor-container:hover .sensor-button {
+    transform: none;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  .sensor-management {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 20px;
+    padding: 4px;
+  }
 }
