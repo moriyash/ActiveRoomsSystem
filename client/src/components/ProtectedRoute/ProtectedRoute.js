@@ -26,7 +26,7 @@ const ProtectedRoute = ({ children, requiredRole = null, requiredPermission = nu
                         animation: 'spin 1s linear infinite',
                         margin: '0 auto 1rem'
                     }}></div>
-                    <p>טוען...</p>
+                    <p>loading...</p>
                 </div>
             </div>
         );

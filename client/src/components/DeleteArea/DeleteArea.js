@@ -1,9 +1,8 @@
-// DeleteArea.js
 import React, { useState } from 'react';
 import './DeleteArea.css';
 
 const DeleteArea = ({ building, onConfirm, onCancel }) => {
-  if (!building) return null; // nothing to show if no building is selected
+  if (!building) return null; 
 
   return (
     <div className="popup-overlay">

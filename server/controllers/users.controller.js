@@ -35,12 +35,12 @@ exports.Login = async (req, res) => {
 // Create new users
 exports.createUser = async (req, res) => {
   try {
-    const { username, email, password_hash, user_type, phone} = req.body;
+    const {id, username, email, password_hash, user_type, phone} = req.body;
 
     const [result] = await pool.query(
-      `INSERT INTO users (username, email, password_hash, user_type, phone)
-       VALUES (?, ?, ?, ?, ?)`,
-      [ username, email, password_hash, user_type, phone]
+      `INSERT INTO users (id,username, email, password_hash, user_type, phone)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [ id, username, email, password_hash, user_type, phone]
     );
 
     res.status(201).json({ id: result.insertId, message: 'user created successfully' });

@@ -63,34 +63,45 @@ const CampusMapView = () => {
     loadCampusData();
   }, []);
 
-  const loadCampusData = async () => {
-    try {
-      setLoading(true);
-      setError(null);
+  const loadCampusData = async (keepSelection = false) => {
+  try {
+    setLoading(true);
+    setError(null);
+    
+    const buildingsData = await ApiService.getAllBuildings();
+    console.log('Buildings data received:', buildingsData);
+    
+    if (buildingsData && buildingsData.length > 0) {
+      setBuildings(buildingsData);
       
-      const buildingsData = await ApiService.getAllBuildings();
-      console.log('Buildings data received:', buildingsData);
+      if (keepSelection && selectedBuilding && selectedFloor) {
+        const updatedBuilding = buildingsData.find(b => b.id === selectedBuilding.id);
+        if (updatedBuilding) {
+          setSelectedBuilding(updatedBuilding);
+          const updatedFloor = updatedBuilding.floors?.find(f => f.id === selectedFloor.id);
+          if (updatedFloor) {
+            setSelectedFloor(updatedFloor);
+          }
+        }
+      }
       
-      if (buildingsData && buildingsData.length > 0) {
-        setBuildings(buildingsData);
-        setError(null); 
-      } else {
-        setError(null); 
-        setBuildings([]); 
-      }
-    } catch (err) {
-      console.error('Error loading campus data:', err);
-      if (err.message.includes('fetch') || err.message.includes('network') || err.message.includes('Failed to')) {
-        setError('Server error');
-      } else {
-        console.warn('Non-critical error loading campus data:', err);
-        setBuildings([]); 
-      }
-    } finally {
-      setLoading(false);
+      setError(null); 
+    } else {
+      setError(null); 
+      setBuildings([]); 
     }
-  };
-
+  } catch (err) {
+    console.error('Error loading campus data:', err);
+    if (err.message.includes('fetch') || err.message.includes('network') || err.message.includes('Failed to')) {
+      setError('Server error');
+    } else {
+      console.warn('Non-critical error loading campus data:', err);
+      setBuildings([]); 
+    }
+  } finally {
+    setLoading(false);
+  }
+};
   const handleBuildingClick = (building) => {
     setSelectedBuilding(building);
     if (building.floors && building.floors.length > 0) {
@@ -228,9 +239,23 @@ const handleConfirmSensorDelete = async (sensor) => {
     setSensorToDelete(null);
   }
 };
-
+const handleAreaSave = async (data) => {
+  console.log(parentId ? "Saved floor:" : "Saved building:", data);
+  
+  if (!parentId) {
+    await loadCampusData(false);
+    setSelectedBuilding(null);
+    setSelectedFloor(null);
+  } else {
+    await loadCampusData(true);
+  }
+  
+  setShowEditArea(false);
+  setParentId(null);
+  setAreaId(null);
+};
 const handleSensorSave = () => {
-  loadCampusData();
+  loadCampusData(true);
   setShowEditSensor(false);
   setSensorToEdit(null);
 };
@@ -307,9 +332,7 @@ const handleSensorSave = () => {
           areaType={parentId ? "floor" : "building"}
           parentId={parentId}
           areaId={areaId}
-          onSave={(data) => {
-            console.log(parentId ? "Saved floor:" : "Saved building:", data);
-          }}
+          onSave={handleAreaSave}
           onCancel={() => {
             setShowEditArea(false);
             setParentId(null);
@@ -428,13 +451,13 @@ const handleSensorSave = () => {
           <div className="buildings-section">
             <div className="section-header">
               <div className="section-text">
-                <h1> Choose a building</h1>
-                <p>Select a building to see activities </p>
+                <h1> Choose an area</h1>
+                <p>Select an area to see activities </p>
               </div>
               <div className="section-action">
                 <p align="right">
                 <button className="add-building-btn" onClick={handleAddBuildingClick}>
-                Add Building
+                Add area
               </button>
               </p>
               </div>                          
@@ -455,7 +478,7 @@ const handleSensorSave = () => {
   onErrorFallback={() => console.error("Failed to load building image:", building.imageUrl)}
 />
                     <div className="image-placeholder" style={{display: 'none'}}>
-                      <span> building picture</span>
+                      <span> area picture</span>
                     </div>
                   </div>
                   
@@ -519,10 +542,10 @@ const handleSensorSave = () => {
                 <div className="floor-map-container">
                   <div className="floor-map">
                     <ImageWithFallback
-  src={selectedFloor.floorImageUrl}
-  alt={`${selectedFloor.name} של ${selectedBuilding.name}`}
-  className="floor-image"
-  onErrorFallback={() => console.error(" Failed to load floor image:", selectedFloor.floorImageUrl)}
+                          src={selectedFloor.floorImageUrl}
+                          alt={`${selectedFloor.name} של ${selectedBuilding.name}`}
+                          className="floor-image"
+                          onErrorFallback={() => console.error(" Failed to load floor image:", selectedFloor.floorImageUrl)}
 />
                     <div className="floor-image-placeholder" style={{display: 'none'}}>
                       <span> floor picture</span>

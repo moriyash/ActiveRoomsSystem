@@ -1,4 +1,3 @@
-// EditArea.js
 import React, { useState, useCallback } from 'react';
 import ApiService from '../../services/ApiService';
 import ImageUpload from '../ImageUpload/ImageUpload';
@@ -76,7 +75,7 @@ const EditArea = ({
           
           // Handle existing image with multiple fallback strategies
           if (areaData.image_path) {
-            console.log('🔍 Found existing image path:', areaData.image_path);
+            console.log('Found existing image path:', areaData.image_path);
             
             const BACKEND_BASE = 'http://localhost:3001';  // Backend server
             const FRONTEND_BASE = 'http://localhost:3000'; // React frontend
@@ -87,30 +86,30 @@ const EditArea = ({
             
             // Construct backend URL (port 3001)
             if (backendUrl.startsWith('http://') || backendUrl.startsWith('https://')) {
-              console.log('📍 Using full URL as-is for backend');
+              console.log(' Using full URL as-is for backend');
               // Already a complete URL, no changes needed
             } else if (backendUrl.startsWith('/')) {
               backendUrl = `${BACKEND_BASE}${backendUrl}`;
-              console.log('🔗 Constructed backend URL:', backendUrl);
+              console.log(' Constructed backend URL:', backendUrl);
             } else {
               backendUrl = `${BACKEND_BASE}/${backendUrl}`;
-              console.log('🔗 Constructed relative backend URL:', backendUrl);
+              console.log('Constructed relative backend URL:', backendUrl);
             }
             
             // Construct frontend URL (port 3000) 
             if (frontendUrl.startsWith('http://') || frontendUrl.startsWith('https://')) {
-              console.log('📍 Using full URL as-is for frontend');
+              console.log('Using full URL as-is for frontend');
               // Already a complete URL, no changes needed
             } else if (frontendUrl.startsWith('/')) {
               frontendUrl = `${FRONTEND_BASE}${frontendUrl}`;
-              console.log('🔗 Constructed frontend URL:', frontendUrl);
+              console.log(' Constructed frontend URL:', frontendUrl);
             } else {
               frontendUrl = `${FRONTEND_BASE}/${frontendUrl}`;
-              console.log('🔗 Constructed relative frontend URL:', frontendUrl);
+              console.log(' Constructed relative frontend URL:', frontendUrl);
             }
             
-            console.log('🌐 Backend URL (3001):', backendUrl);
-            console.log('🌐 Frontend URL (3000):', frontendUrl);
+            console.log('Backend URL (3001):', backendUrl);
+            console.log('Frontend URL (3000):', frontendUrl);
             
             // Create comprehensive image data object with both URLs
             const existingImageData = {
@@ -124,10 +123,10 @@ const EditArea = ({
               isExisting: true
             };
             
-            console.log('📦 Setting existing image data:', existingImageData);
+            console.log(' Setting existing image data:', existingImageData);
             setUploadedImage(existingImageData);
           } else {
-            console.log('❌ No existing image found');
+            console.log(' No existing image found');
             setUploadedImage(null);
           }
         } catch (err) {

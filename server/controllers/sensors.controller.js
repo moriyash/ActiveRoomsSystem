@@ -15,7 +15,7 @@ exports.getSensorById = async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM sensors WHERE id = ?', [req.params.id]);
     if (rows.length === 0) return res.status(404).json({ error: 'Sensor not found' });
-    res.json(rows);
+      res.json(rows[0]);
   } catch (err) {
     res.status(500).json({ error: 'Failed to fetch sensors' });
   }
