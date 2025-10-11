@@ -5,15 +5,19 @@ import './EditArea.css';
 import { useEffect } from 'react';
 
 // Validation utilities
-export const validateBuildingForm = (buildingName, description) => {
+export const validateBuildingForm = (buildingName, description, uploadedImage) => {
   const errors = {};
   
   if (!buildingName || buildingName.trim() === '') {
-    errors.buildingName = 'Building name is required';
+    errors.buildingName = 'Area name is required';
   }
   
   if (!description || description.trim() === '') {
     errors.description = 'Description is required';
+  }
+  
+  if (!uploadedImage) {
+    errors.image = 'Image is required';
   }
   
   return {
@@ -50,17 +54,17 @@ const EditArea = ({
       namePlaceholder: "Enter floor name",
       descriptionLabel: "Description *",
       descriptionPlaceholder: "Enter floor description",
-      imageLabel: "Floor Image",
+      imageLabel: "Floor Image *",
       successMessage: "Floor created successfully!",
     }
   : {
-      title: areaId? "Edit Building Details": "Add Building Details",
-      nameLabel: "Building Name *",
-      namePlaceholder: "Enter building name",
+      title: areaId? "Edit area Details": "Add area Details",
+      nameLabel: "Area Name *",
+      namePlaceholder: "Enter area name",
       descriptionLabel: "Description *",
-      descriptionPlaceholder: "Enter building description",
-      imageLabel: "Building Image",
-      successMessage: "Building created successfully!",
+      descriptionPlaceholder: "Enter area description",
+      imageLabel: "Area Image *",
+      successMessage: "Area created successfully!",
     };
 
   useEffect(() => {
@@ -141,15 +145,15 @@ const EditArea = ({
   }, [areaId, areaType]);
 
   // Validate form whenever inputs change
-  const { isValid } = validateBuildingForm(buildingName, description);
+  const { isValid } = validateBuildingForm(buildingName, description, uploadedImage);
 
   const handleBlur = useCallback((fieldName) => {
     setTouched(prev => ({ ...prev, [fieldName]: true }));
     
     // Validate only the touched field
-    const validation = validateBuildingForm(buildingName, description);
+    const validation = validateBuildingForm(buildingName, description, uploadedImage);
     setErrors(validation.errors);
-  }, [buildingName, description]);
+  }, [buildingName, description, uploadedImage]);
 
   const handleBuildingNameChange = useCallback((e) => {
     setBuildingName(e.target.value);
@@ -172,16 +176,26 @@ const EditArea = ({
   // Handle image upload from ImageUpload component
   const handleImageUpload = useCallback((imageData) => {
     setUploadedImage(imageData);
-  }, []);
+    
+    // Clear error when user uploads an image
+    if (errors.image && imageData) {
+      setErrors(prev => ({ ...prev, image: null }));
+    }
+    
+    // Set error when user removes the image
+    if (!imageData && touched.image) {
+      setErrors(prev => ({ ...prev, image: 'Image is required' }));
+    }
+  }, [errors.image, touched.image]);
 
   const handleCancel = useCallback(() => {
     onCancel();
   }, [onCancel]);
 
   const handleSave = useCallback(async () => {
-    const validation = validateBuildingForm(buildingName, description);
+    const validation = validateBuildingForm(buildingName, description, uploadedImage);
     setErrors(validation.errors);
-    setTouched({ buildingName: true, description: true });
+    setTouched({ buildingName: true, description: true, image: true });
 
     if (!validation.isValid) return;
 
@@ -210,7 +224,7 @@ const EditArea = ({
           // No image changes
           await ApiService.updateArea(areaId, areaData);
         }
-        alert(`${areaType === "floor" ? "Floor" : "Building"} updated successfully!`);
+        alert(`${areaType === "floor" ? "Floor" : "Area"} updated successfully!`);
       } else {
         // Create new area
         if (uploadedImage?.file) {
@@ -219,7 +233,7 @@ const EditArea = ({
           areaData.image_path = uploadedImage?.originalPath || uploadedImage?.url || null; 
           await ApiService.createArea(areaData);
         }
-        alert(`${areaType === "floor" ? "Floor" : "Building"} created successfully!`);
+        alert(`${areaType === "floor" ? "Floor" : "Area"} created successfully!`);
       }
 
       onSave(areaData);
@@ -315,8 +329,14 @@ const EditArea = ({
               acceptedFormats={['image/jpeg', 'image/png', 'image/gif', 'image/webp']}
               className="edit-building__image-upload"
               placeholder="Upload image"
-              initialImage={uploadedImage} // Pass existing image to ImageUpload
+              initialImage={uploadedImage}
+              onBlur={() => handleBlur('image')}
             />
+            {touched.image && errors.image && (
+              <span className="edit-building__error" data-testid="image-error">
+                {errors.image}
+              </span>
+            )}
           </div>
 
           <div className="edit-building__buttons">
