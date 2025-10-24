@@ -284,8 +284,27 @@ static async createAreaWithImage(areaData, imageFile) {
     return this.makeRequest(`/users/${id}`);
   }
 
-  static async login(username, passwordHash) {
-    return this.makeRequest(`/users/${username},${passwordHash}`);
+  static async login(username, password) {
+    return this.makeRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ username, password }),
+    });
+  }
+
+  static async getAllSensorsWithAreas() {
+    return this.makeRequest('/management/sensors-with-areas');
+  }
+
+  static async updateSensorStatus(sensorId, status) {
+    return this.makeRequest(`/management/sensor/${sensorId}/status`, {
+      method: 'PUT',
+      body: JSON.stringify({ status }),
+    });
+  }
+
+
+  static async getSensorStatistics() {
+    return this.makeRequest('/management/statistics');
   }
 
   static async createUser(userData) {
