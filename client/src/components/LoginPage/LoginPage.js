@@ -24,14 +24,10 @@ const LoginPage = () => {
         setTimeout(() => {
             switch (user.user_type) {
                 case 'admin':
-                    navigate('/adminpanel', { replace: true });
+                    navigate('/campus', { replace: true });
                     break;
                 case 'maintainer':
                     navigate('/sensor-management', { replace: true });
-                    break;
-                case 'user':
-                default:
-                    navigate('/campus', { replace: true });
                     break;
             }
         }, 100); 

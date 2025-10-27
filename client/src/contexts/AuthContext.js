@@ -64,9 +64,6 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         localStorage.removeItem('user');
         setUser(null);
-
-        // Force redirect to login page
-        window.location.href = '/login';
     };
 
     // Helper functions for user roles
