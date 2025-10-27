@@ -439,8 +439,11 @@
 
 .floor-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 1rem;
+  max-width: 800px;
+  margin: 0 auto;
+  justify-content: center;
 }
 
 .stat-card {
@@ -711,7 +714,18 @@
 .floor-actions {
   display: flex;
   flex-direction: column; 
-  gap: 23px;              
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin: 2rem auto 0;
+  width: 100%;
+  max-width: 800px;
+}
+
+.floor-actions .add-edit-btn,
+.floor-actions .add-delete-btn {
+  width: 200px;          /* same width for both buttons */
+  max-width: 100%;
 }
 
 .section-text {
