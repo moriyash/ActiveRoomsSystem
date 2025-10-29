@@ -3,7 +3,6 @@ const router = express.Router();
 const areasController = require('../controllers/areas.controller');
 const upload = require('../middleware/upload');
 
-// Serve static files (images)
 router.use('/assets', express.static('public/assets'));
 
 router.post('/', upload.single('image'), areasController.createAreaWithImage);

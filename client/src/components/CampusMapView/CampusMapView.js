@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../../contexts/AuthContext'; // Import useAuth
+import { useAuth } from '../../contexts/AuthContext'; 
 import ApiService from '../../services/ApiService';
 import './CampusMapView.css';
 import EditArea from '../EditArea/EditArea';
@@ -10,7 +10,6 @@ import DeleteSensor from '../DeleteSensor/DeleteSensor';
 import ImageWithFallback from '../ImageWithFallback/ImageWithFallback';
 
 const CampusMapView = () => {
-  // Get user info from AuthContext
   const { user, isAuthenticated, logout } = useAuth();
   
   const [buildings, setBuildings] = useState([]);
@@ -32,7 +31,6 @@ const CampusMapView = () => {
 
   const navigate = useNavigate();
 
-  // Check if user is admin
   const isAdmin = user?.user_type === 'admin';
   const isMaintainer = user?.user_type === 'maintainer';
   const isRegularUser = user?.user_type === 'user';
@@ -54,7 +52,6 @@ const CampusMapView = () => {
       title: 'Settings',
       action: () => navigate('/settings')
     },
-    // Only show Admin menu for admin users
     ...(isAdmin ? [{
       title: 'Admin',
       action: () => navigate('/adminpanel')

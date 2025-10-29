@@ -87,7 +87,6 @@ exports.createAreaWithImage = async (req, res) => {
   try {
     const { name, area_type, inside_of, description } = req.body;
     
-    // Get image path if file was uploaded
     const image_path = req.file ? `/assets/images/${req.file.filename}` : null;
 
     const [result] = await pool.query(
@@ -102,7 +101,6 @@ exports.createAreaWithImage = async (req, res) => {
       image_path: image_path
     });
   } catch (err) {
-    // Clean up uploaded file if database insert fails
     if (req.file) {
       fs.unlink(req.file.path, () => {});
     }
@@ -111,20 +109,17 @@ exports.createAreaWithImage = async (req, res) => {
   }
 };
 
-// Update area with optional image upload
 exports.updateAreaWithImage = async (req, res) => {
   try {
     const { name, area_type, inside_of, description } = req.body;
     const areaId = req.params.id;
 
-    // Get current area to potentially delete old image
     const [currentArea] = await pool.query('SELECT image_path FROM areas WHERE id = ?', [areaId]);
     if (currentArea.length === 0) {
       if (req.file) fs.unlink(req.file.path, () => {});
       return res.status(404).json({ error: 'Area not found' });
     }
 
-    // Use new image path if uploaded, otherwise keep existing
     const image_path = req.file ? `/assets/images/${req.file.filename}` : currentArea[0].image_path;
 
     const [result] = await pool.query(
@@ -133,7 +128,6 @@ exports.updateAreaWithImage = async (req, res) => {
       [name, area_type, image_path, inside_of, description, areaId]
     );
 
-    // Delete old image if new one was uploaded
     if (req.file && currentArea[0].image_path) {
       const oldImagePath = path.join('public', currentArea[0].image_path);
       fs.unlink(oldImagePath, () => {});

@@ -237,7 +237,7 @@ const SensorManagement = () => {
 
                 {error && (
                     <div className="error-message" style={{marginBottom: '2rem'}}>
-                        <span>⚠️</span>
+                        <span></span>
                         {error}
                         <button onClick={loadData} style={{marginRight: '1rem'}}>
                             נסה שוב
@@ -317,7 +317,7 @@ const SensorManagement = () => {
                 <div className="sensor-table-container">
                     {filteredSensors.length === 0 ? (
                         <div className="sensor-empty">
-                            <div className="sensor-empty-icon">📡</div>
+                            <div className="sensor-empty-icon"></div>
                             <p>
                                 {sensors.length === 0
                                     ? 'לא נמצאו סנסורים במערכת. יתכן ועדיין לא הוגדרו סנסורים או שהשרת אינו זמין.'

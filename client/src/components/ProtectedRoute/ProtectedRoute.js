@@ -5,7 +5,6 @@ import { useAuth } from '../../contexts/AuthContext';
 const ProtectedRoute = ({ children, requiredRole = null, requiredPermission = null }) => {
     const { isAuthenticated, user, hasPermission, loading } = useAuth();
 
-    // Show loading while auth is being determined
     if (loading) {
         return (
             <div style={{

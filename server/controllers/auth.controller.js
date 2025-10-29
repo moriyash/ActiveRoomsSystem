@@ -1,11 +1,9 @@
 const pool = require('../db');
 
-// Login function
 exports.login = async (req, res) => {
     try {
         const { username, password } = req.body;
 
-        // Validate input
         if (!username || !password) {
             return res.status(400).json({
                 success: false,
@@ -13,7 +11,6 @@ exports.login = async (req, res) => {
             });
         }
 
-        // Find user in database (using the existing user structure)
         const [rows] = await pool.query(
             'SELECT * FROM users WHERE username = ? AND password_hash = ?',
             [username, password]
@@ -28,7 +25,6 @@ exports.login = async (req, res) => {
 
         const user = rows[0];
 
-        // Remove sensitive data
         const { password_hash, ...userWithoutPassword } = user;
 
         res.json({
@@ -46,7 +42,6 @@ exports.login = async (req, res) => {
     }
 };
 
-// Get user by ID (for session management)
 exports.getUserById = async (req, res) => {
     try {
         const [rows] = await pool.query(

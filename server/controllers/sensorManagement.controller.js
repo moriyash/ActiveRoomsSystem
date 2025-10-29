@@ -1,6 +1,5 @@
 const pool = require('../db');
 
-// Get all sensors with area information
 exports.getAllSensorsWithAreas = async (req, res) => {
     try {
         const [rows] = await pool.query(`

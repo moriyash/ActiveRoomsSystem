@@ -24,10 +24,7 @@ const HomePage = () => {
       title: 'Settings',
       action: () => navigate('/settings')
     },
-    {
-      title: 'Admin',
-      action: () => navigate('/adminpanel')
-    },
+    
     {
       title: 'Campus View ',
       action: () => navigate('/campus')

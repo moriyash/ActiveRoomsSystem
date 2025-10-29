@@ -19,7 +19,6 @@ class ApiService {
       throw new Error(`HTTP error! status: ${response.status}`);
     }
 
-    // Try parsing JSON, but return raw text if not JSON
     const text = await response.text();
     try {
       return JSON.parse(text);
@@ -127,24 +126,20 @@ class ApiService {
   static async updateAreaWithImage(id, areaData, imageFile) {
   const formData = new FormData();
 
-  // Add text fields to FormData
   Object.keys(areaData).forEach(key => {
     if (areaData[key] !== null && areaData[key] !== undefined) {
       formData.append(key, areaData[key]);
     }
   });
 
-  // Add image file if provided
   if (imageFile) {
     formData.append('image', imageFile);
   }
 
-  // Make the request with fetch (skip JSON headers for FormData)
   try {
     const response = await fetch(`${API_BASE_URL}/areas/${id}`, {
       method: 'PUT',
       body: formData,
-      // Do not set Content-Type; browser will set correct boundary
     });
 
     if (!response.ok) {
@@ -167,25 +162,20 @@ class ApiService {
 static async createAreaWithImage(areaData, imageFile) {
   const formData = new FormData();
 
-  // Add text fields to FormData
   Object.keys(areaData).forEach(key => {
     if (areaData[key] !== null && areaData[key] !== undefined) {
       formData.append(key, areaData[key]);
     }
   });
 
-  // Add image file if provided
   if (imageFile) {
     formData.append('image', imageFile);
   }
 
-  // Make the request directly with fetch instead of makeRequest
-  // so we can skip JSON headers
   try {
     const response = await fetch(`${API_BASE_URL}/areas`, {
       method: 'POST',
       body: formData,
-      // DO NOT set Content-Type here
     });
 
     if (!response.ok) {

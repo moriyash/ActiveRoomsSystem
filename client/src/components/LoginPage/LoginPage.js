@@ -142,7 +142,7 @@ const LoginPage = () => {
 
                     {error && (
                         <div className="error-message">
-                            <span>⚠️</span>
+                            <span></span>
                             {error}
                         </div>
                     )}

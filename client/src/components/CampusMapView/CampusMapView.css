@@ -724,7 +724,7 @@
 
 .floor-actions .add-edit-btn,
 .floor-actions .add-delete-btn {
-  width: 200px;          /* same width for both buttons */
+  width: 200px;          
   max-width: 100%;
 }
 

@@ -4,7 +4,6 @@ import ImageUpload from '../ImageUpload/ImageUpload';
 import './EditArea.css';
 import { useEffect } from 'react';
 
-// Validation utilities
 export const validateBuildingForm = (buildingName, description, uploadedImage) => {
   const errors = {};
   
@@ -69,7 +68,6 @@ const EditArea = ({
 
   useEffect(() => {
     if (areaId) {
-      // fetch area details from API
       const fetchArea = async () => {
         setIsLoading(true);
         try {
@@ -77,21 +75,17 @@ const EditArea = ({
           setBuildingName(areaData.name || '');
           setDescription(areaData.description || '');
           
-          // Handle existing image with multiple fallback strategies
           if (areaData.image_path) {
             console.log('Found existing image path:', areaData.image_path);
             
-            const BACKEND_BASE = 'http://localhost:3001';  // Backend server
-            const FRONTEND_BASE = 'http://localhost:3000'; // React frontend
+            const BACKEND_BASE = 'http://localhost:3001';  
+            const FRONTEND_BASE = 'http://localhost:3000'; 
             
-            // Support multiple image serving methods
             let backendUrl = areaData.image_path;
             let frontendUrl = areaData.image_path;
             
-            // Construct backend URL (port 3001)
             if (backendUrl.startsWith('http://') || backendUrl.startsWith('https://')) {
               console.log(' Using full URL as-is for backend');
-              // Already a complete URL, no changes needed
             } else if (backendUrl.startsWith('/')) {
               backendUrl = `${BACKEND_BASE}${backendUrl}`;
               console.log(' Constructed backend URL:', backendUrl);
@@ -100,10 +94,8 @@ const EditArea = ({
               console.log('Constructed relative backend URL:', backendUrl);
             }
             
-            // Construct frontend URL (port 3000) 
             if (frontendUrl.startsWith('http://') || frontendUrl.startsWith('https://')) {
               console.log('Using full URL as-is for frontend');
-              // Already a complete URL, no changes needed
             } else if (frontendUrl.startsWith('/')) {
               frontendUrl = `${FRONTEND_BASE}${frontendUrl}`;
               console.log(' Constructed frontend URL:', frontendUrl);
@@ -115,13 +107,12 @@ const EditArea = ({
             console.log('Backend URL (3001):', backendUrl);
             console.log('Frontend URL (3000):', frontendUrl);
             
-            // Create comprehensive image data object with both URLs
             const existingImageData = {
-              url: backendUrl, // Primary URL (try backend first)
-              fallbackUrl: frontendUrl, // Frontend serving fallback (React port 3000)
-              backendUrl: backendUrl, // Explicit backend URL
-              frontendUrl: frontendUrl, // Explicit frontend URL 
-              originalPath: areaData.image_path, // Original path from database
+              url: backendUrl, 
+              fallbackUrl: frontendUrl, 
+              backendUrl: backendUrl, 
+              frontendUrl: frontendUrl,  
+              originalPath: areaData.image_path, 
               name: areaData.name ? `${areaData.name}-image` : 'existing-image',
               size: 0,
               isExisting: true
@@ -144,13 +135,11 @@ const EditArea = ({
     }
   }, [areaId, areaType]);
 
-  // Validate form whenever inputs change
   const { isValid } = validateBuildingForm(buildingName, description, uploadedImage);
 
   const handleBlur = useCallback((fieldName) => {
     setTouched(prev => ({ ...prev, [fieldName]: true }));
     
-    // Validate only the touched field
     const validation = validateBuildingForm(buildingName, description, uploadedImage);
     setErrors(validation.errors);
   }, [buildingName, description, uploadedImage]);
@@ -158,7 +147,6 @@ const EditArea = ({
   const handleBuildingNameChange = useCallback((e) => {
     setBuildingName(e.target.value);
     
-    // Clear error when user starts typing
     if (errors.buildingName && e.target.value.trim()) {
       setErrors(prev => ({ ...prev, buildingName: null }));
     }
@@ -167,22 +155,18 @@ const EditArea = ({
   const handleDescriptionChange = useCallback((e) => {
     setDescription(e.target.value);
     
-    // Clear error when user starts typing
     if (errors.description && e.target.value.trim()) {
       setErrors(prev => ({ ...prev, description: null }));
     }
   }, [errors.description]);
 
-  // Handle image upload from ImageUpload component
   const handleImageUpload = useCallback((imageData) => {
     setUploadedImage(imageData);
     
-    // Clear error when user uploads an image
     if (errors.image && imageData) {
       setErrors(prev => ({ ...prev, image: null }));
     }
     
-    // Set error when user removes the image
     if (!imageData && touched.image) {
       setErrors(prev => ({ ...prev, image: 'Image is required' }));
     }
@@ -208,25 +192,19 @@ const EditArea = ({
 
     try {
       if (areaId) {
-        // Update existing area
         if (uploadedImage?.file) {
-          // User uploaded a new image file
           await ApiService.updateAreaWithImage(areaId, areaData, uploadedImage.file);
         } else if (uploadedImage?.url && uploadedImage.isExisting) {
-          // Keep existing image - use original path for consistency
           areaData.image_path = uploadedImage.originalPath || uploadedImage.url;
           await ApiService.updateArea(areaId, areaData);
         } else if (uploadedImage === null) {
-          // User removed the image
           areaData.image_path = null;
           await ApiService.updateArea(areaId, areaData);
         } else {
-          // No image changes
           await ApiService.updateArea(areaId, areaData);
         }
         alert(`${areaType === "floor" ? "Floor" : "Area"} updated successfully!`);
       } else {
-        // Create new area
         if (uploadedImage?.file) {
           await ApiService.createAreaWithImage(areaData, uploadedImage.file);
         } else {
